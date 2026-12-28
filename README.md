@@ -1,7 +1,7 @@
 # ProofAgent — cite or refuse
 
 **Live demo:** https://chrisjg2hf.github.io/proofagent/
-**Demo video:** recorded for the Future AGI Hacks submission (link added on submission).
+**Demo video:** https://youtu.be/hT8S7yo9gJY
 
 ## Problem
 
