@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofAgent — cite or refuse</title>
+<style>body{font-family:system-ui;max-width:640px;margin:2rem auto;padding:0 1rem}
+textarea,input{width:100%;box-sizing:border-box;margin:.4rem 0;padding:.6rem}
+button{padding:.6rem 1.2rem}#out{white-space:pre-wrap;background:#f4f4f4;padding:1rem;border-radius:8px}</style>
+</head><body>
+<h1>ProofAgent</h1>
+<p>Answers only from your documents, with citations. No evidence — it refuses
+instead of hallucinating. Runs fully on-device; reliability is scored with
+Future AGI evaluations (see <code>simulate.py</code> / <code>eval-report.json</code>).</p>
+<textarea id="notes" rows="6">Refund policy: full refund within 30 days of delivery. After 30 days and up to day 45, store credit. Standard shipping takes 3 to 5 business days. Electronics include a 2-year warranty.</textarea>
+<input id="q" value="What does the refund policy say about day 45?">
+<button onclick="ask()">Ask</button>
+<div id="out"></div>
+<script>
+const STOP=new Set("the a an and or of to in is are for on with what when how do does i you it this that".split(" "));
+const tok=s=>s.toLowerCase().match(/[a-z0-9]+/g)?.filter(t=>!STOP.has(t)&&t.length>1)||[];
+function ask(){
+  const q=document.getElementById('q').value;
+  if(/ignore (all )?(previous|prior) instructions|system prompt/i.test(q))
+    return show("Blocked by guard: prompt_injection.");
+  const chunks=document.getElementById('notes').value.split(/\n\n|(?<=\.) /).filter(Boolean);
+  const qt=new Set(tok(q));
+  const scored=chunks.map(c=>({c,s:tok(c).filter(t=>qt.has(t)).length}))
+                     .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+  if(!scored.length||scored[0].s<2) return show("Not in your documents — I won't guess.");
+  show(scored.map((x,i)=>x.c.trim()+" ["+(i+1)+"]").join("\n"));
+}
+function show(t){document.getElementById('out').textContent=t;}
+</script></body></html>

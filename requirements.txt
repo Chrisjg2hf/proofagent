@@ -1,0 +1,3 @@
+# Core agent: Python 3.10+ standard library only.
+# Future AGI local evaluations (no API key needed for local metrics):
+agent-learning-kit==0.3.8
