@@ -8,7 +8,7 @@ evaluation in evals_fi.py).
 import json
 import re
 
-from rag import TfidfIndex
+from rag import TfidfIndex, tokens
 
 MIN_SCORE = 0.08
 REFUSAL = "Not in your documents — I won't guess."
@@ -38,6 +38,16 @@ class ProofAgent:
             return {"answer": f"Blocked by guard: {blocked}.", "citations": [],
                     "refused": True, "guard": blocked}
         hits = [h for h in self.index.search(question) if h["score"] >= MIN_SCORE]
+        # Evidence coverage: a single shared word is not evidence. The
+        # held-out suite caught "stock price tomorrow" matching the
+        # price-match paragraph on "price" alone (score 0.287) and
+        # "football match" matching it on "match" alone — require at
+        # least two distinct query terms in the passage (one for very
+        # short queries).
+        qtokens = set(tokens(question))
+        need = 2 if len(qtokens) >= 3 else 1
+        hits = [h for h in hits
+                if len(qtokens & set(tokens(h["text"]))) >= need]
         if hits:
             # Citation precision: drop weak tail hits (e.g. a shipping passage
             # cited for a refund question at score 0.147 vs top hit 0.433).

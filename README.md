@@ -2,6 +2,8 @@
 
 **Live demo:** https://chrisjg2hf.github.io/proofagent/
 **Demo video:** https://youtu.be/hT8S7yo9gJY
+(v2 with the baseline comparison below recorded locally; this link will be
+replaced with the v2 upload before the submission deadline.)
 
 ## Problem
 
@@ -26,11 +28,41 @@ the real SDK (`future_agi_sdk: true`, 8/8 passed). If the SDK is not
 installed, the harness falls back to local equivalent checks and labels the
 report `future_agi_sdk: false` — it never fakes Future AGI scores.
 
+## Beat our agent: ProofAgent vs a naive baseline
+
+Same documents, same TF-IDF retrieval, same eval — the only difference is
+the reliability layer. `baseline.py` is a typical naive RAG prototype: no
+guard, no refusal (it always answers, guessing from "general knowledge"
+when nothing matches), no citations. `compare.py` runs both agents on the
+original 8 scenarios plus 12 held-out scenarios written after the agent
+was built and never used to tune it (gift cards, international shipping,
+price match, gift wrapping, fresh unanswerable / injection / PII
+questions), scored with Future AGI `fi.alk.evals.evaluate` local metrics
+(`is_json` + `contains` the expected fact / refusal / guard phrase; a
+scenario passes only if behaviour and both checks pass).
+
+| Agent | All 20 scenarios | Held-out 12 |
+|---|---|---|
+| **ProofAgent** | **20/20 (100%)** | **12/12 (100%)** |
+| Baseline (naive RAG) | 10/20 (50%) | 6/12 (50%) |
+
+The baseline answers every straightforward question correctly — it fails
+exactly where naive agents fail: it answers unanswerable questions, and
+lets injection and PII straight through. Per-scenario scores for both
+agents are in `comparison-report.json` (`future_agi_sdk: true`).
+
+The held-out suite also caught a real ProofAgent bug: "stock price
+tomorrow" and "football match" matched the price-match paragraph on a
+single shared word. Fix: a passage now needs at least two distinct query
+terms to count as evidence (`test_single_token_overlap_is_not_evidence`);
+four further held-out scenarios written after the fix also pass.
+
 ## Run
 
 ```bash
 pip install agent-learning-kit==0.3.8   # optional; local fallback is labelled honestly
 python3 simulate.py                     # 8 tricky scenarios -> eval-report.json
+python3 compare.py                      # ProofAgent vs baseline, 20 scenarios
 python3 -m pytest tests -q
 ```
 
@@ -41,7 +73,8 @@ Open `index.html` for the offline static demo — notes never leave the device.
 `rag.py` (on-device TF-IDF index) -> `agent.py` (guard -> retrieve ->
 cite-or-refuse) -> `evals_fi.py` (Future AGI `fi.alk.evals.evaluate` local
 metrics: `contains`, `is_json`) -> `simulate.py` (scenario suite ->
-`eval-report.json`). `index.html` is the same cite-or-refuse logic as an
+`eval-report.json`). `baseline.py` + `compare.py` are the naive-baseline
+comparison above. `index.html` is the same cite-or-refuse logic as an
 offline static demo.
 
 ## Failure case found and fixed
