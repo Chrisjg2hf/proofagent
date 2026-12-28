@@ -1,9 +1,7 @@
 # ProofAgent — cite or refuse
 
 **Live demo:** https://chrisjg2hf.github.io/proofagent/
-**Demo video:** https://youtu.be/hT8S7yo9gJY
-(v2 with the baseline comparison below recorded locally; this link will be
-replaced with the v2 upload before the submission deadline.)
+**Demo video:** https://youtu.be/lxWLQdq6zEw
 
 ## Problem
 
